@@ -93,7 +93,8 @@ class MainActivity : AppCompatActivity() {
         // minimarket, a purchase on another device). Offline keeps the cached entitlements (CR-BIL-3).
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                runCatching { entitlements.refresh() }
+                // A build without billing sells nothing, so it never asks Google Play about purchases.
+                if (BuildConfig.BILLING_ENABLED) runCatching { entitlements.refresh() }
             }
         }
 

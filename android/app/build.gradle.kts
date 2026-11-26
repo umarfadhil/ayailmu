@@ -208,6 +208,12 @@ android {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
 
+    bundle {
+        // The learner picks Indonesian or English inside the app, whatever the phone's language, so Play must
+        // install both languages' resources instead of only the device's.
+        language { enableSplit = false }
+    }
+
     testOptions {
         unitTests {
             // Robolectric screenshot tests need real resources (strings in both languages, themes).

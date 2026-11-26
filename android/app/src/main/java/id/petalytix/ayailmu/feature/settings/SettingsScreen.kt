@@ -495,7 +495,7 @@ private fun AboutSection(
         }
         Text(stringResource(R.string.settings_contact, stringResource(R.string.contact_email)), style = MaterialTheme.typography.bodyMedium, color = colors.ink)
         Text(stringResource(R.string.settings_version, d.appVersion), style = MaterialTheme.typography.labelSmall, color = colors.inkSoft)
-        // The policy page lives on petalytix.id (docs/store/privacy_policy.md); opening it needs a browser, not the app.
+        // The policy page is docs/store/public/privacy.html, served by the backend worker; opening it needs a browser.
         val uriHandler = LocalUriHandler.current
         val policyUrl = stringResource(R.string.privacy_policy_url)
         TextButton(onClick = { runCatching { uriHandler.openUri(policyUrl) } }) {

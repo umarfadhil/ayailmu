@@ -14,7 +14,6 @@ class ReleaseConfigurationTests(unittest.TestCase):
         env.update(
             CONFIGURATION="Release",
             SWIFT_ACTIVE_COMPILATION_CONDITIONS="",
-            AYAILMU_QA_CA_DER="",
             AYAILMU_ORIGIN="https://api.qa.example.invalid",
             AYAILMU_RELEASE_APPROVED_ORIGIN="https://api.qa.example.invalid",
             AYAILMU_DECLARATION_VERSION="adult-owner-v1",

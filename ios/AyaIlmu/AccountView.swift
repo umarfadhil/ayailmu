@@ -358,7 +358,7 @@ struct LessonView: View {
                     let picker = Picker(title,selection:Binding(get:{pairings[left] ?? ""},set:{pairings[left] = $0})) {
                         Text("Choose a match").tag("")
                         ForEach(item.rightIDs,id:\.self) { right in Text(item.options.first{$0.id == right}?.title ?? right).tag(right).disabled(pairings.contains{$0.key != left && $0.value == right}) }
-                    }.labelsHidden().pickerStyle(.menu).tint(teal).fixedSize()
+                    }.labelsHidden().pickerStyle(.menu).tint(teal).fixedSize().accessibilityIdentifier("lesson.pair.\(index)")
                     ViewThatFits(in:.horizontal) {
                         HStack(spacing:12) { Text(title).font(.body.weight(.medium)).fixedSize(); Spacer(minLength:8); picker }
                         VStack(alignment:.leading,spacing:2) { Text(title).font(.body.weight(.medium)).fixedSize(horizontal:false,vertical:true); picker }.frame(maxWidth:.infinity,alignment:.leading)

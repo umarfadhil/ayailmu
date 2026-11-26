@@ -281,6 +281,9 @@ class ModulesTest {
         assertTrue(owning(Product.PACK_SEJARAH).fullyOpen)
         assertTrue(owning(Product.ALL_ACCESS).fullyOpen)
         assertFalse(owning(Product.PACK_SAINS).fullyOpen)
+        // Every unit already free: nothing for a pack to add, so the track is open and offers no pack.
+        assertTrue(AccessPolicy.forTrack(Subject.SEJARAH, listOf("01"), AccessContext(), allUnits = listOf("01")).fullyOpen)
+        assertFalse(AccessPolicy.forTrack(Subject.SEJARAH, listOf("01"), AccessContext(), allUnits = listOf("01", "02")).fullyOpen)
         assertTrue(Product.PACK_SEJARAH in DefaultStoreDataSource.ORDER)
         assertEquals(Product.entries.toSet(), DefaultStoreDataSource.ORDER.toSet())
         assertTrue(DefaultStoreDataSource.ORDER.none { it.subject == Subject.NILAI })

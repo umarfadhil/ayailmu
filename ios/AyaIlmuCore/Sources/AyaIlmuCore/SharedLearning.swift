@@ -108,10 +108,14 @@ public struct ApprovedLessonLibrary: Sendable {
             grouped[unit,default:[]].append(LessonItem(id:id,type:type,prompt:prompt,help:(item["help_lines"] as? [[String:Any]] ?? []).compactMap{($0["meaning"] as? [String:String])?[language]},modelAnswer:(item["model_answer"] as? [String:String])?[language],options:options,slider:slider,leftIDs:options.filter{pairs[$0.id] != nil}.map(\.id),rightIDs:options.filter{Set(pairs.values).contains($0.id)}.map(\.id)))
         }
         let title = (meta["title"] as? [String:String])?[language] ?? proof.track
+        // Each unit's own title, as Android shows it; the track title and number only when a unit has none.
+        let unitTitles = (p["units"] as? [[String:Any]] ?? []).reduce(into:[String:String]()) { titles, entry in
+            if let unit = entry["unit"] as? String, let text = (entry["title"] as? [String:String])?[language], !text.isEmpty { titles[unit] = text }
+        }
         let lessons = grouped.keys.sorted().filter { unit in !unsupportedUnits.contains(unit) && !screens.contains(where:{ $0["unit"] as? String == unit && $0["review_status"] as? String != "approved" }) }.map { unit in
             let selectedScreens = approvedScreens.filter{$0["unit"] as? String == unit}
             let introduction = selectedScreens.filter{$0["unit"] as? String == unit}.flatMap { screen in (screen["body"] as? [[String:String]] ?? []).compactMap{$0[language]} }
-            return ApprovedLesson(id:proof.track+":"+unit,title:title+" · "+unit,proof:proof,language:language,introduction:introduction,screens:selectedScreens.compactMap { screen in guard let id = screen["screen_id"] as? String,validID(id),let title = (screen["title"] as? [String:String])?[language] else { return nil }; return LessonScreen(id:id,title:title,body:(screen["body"] as? [[String:String]] ?? []).compactMap{$0[language]}) },items:grouped[unit]!,packJSON:raw,rulesJSON:rulesRaw,feedback:(p["feedback"] as? [String:[String:String]] ?? [:]).compactMapValues{$0[language]})
+            return ApprovedLesson(id:proof.track+":"+unit,title:unitTitles[unit] ?? title+" · "+unit,proof:proof,language:language,introduction:introduction,screens:selectedScreens.compactMap { screen in guard let id = screen["screen_id"] as? String,validID(id),let title = (screen["title"] as? [String:String])?[language] else { return nil }; return LessonScreen(id:id,title:title,body:(screen["body"] as? [[String:String]] ?? []).compactMap{$0[language]}) },items:grouped[unit]!,packJSON:raw,rulesJSON:rulesRaw,feedback:(p["feedback"] as? [String:[String:String]] ?? [:]).compactMapValues{$0[language]})
         }
         return ApprovedLessonLibrary(lessons:lessons)
     }

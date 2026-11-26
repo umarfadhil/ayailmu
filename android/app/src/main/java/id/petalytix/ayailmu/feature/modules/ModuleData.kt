@@ -9,6 +9,7 @@ import id.petalytix.ayailmu.core.data.repo.LoadedTrack
 import id.petalytix.ayailmu.core.data.settings.ModuleChoice
 import id.petalytix.ayailmu.core.model.AnswerEvent
 import id.petalytix.ayailmu.core.model.Level
+import id.petalytix.ayailmu.core.model.Outcome
 import id.petalytix.ayailmu.core.model.Subject
 import id.petalytix.ayailmu.feature.consent.Consent
 import id.petalytix.ayailmu.feature.home.fits
@@ -110,7 +111,7 @@ class ModuleAssembler
                 level = view.level,
                 track = row.loaded.track,
                 trackTitle = meta.title.resolve(profile.lang),
-                todayAnswered = row.history.count { it.localDate == today },
+                todayAnswered = row.history.count { it.localDate == today && it.outcome != Outcome.NOT_ASSESSED },
                 unitsDone = row.facts.unitsDone,
                 unitsTotal = row.facts.unitsTotal,
                 resumable = snap != null && SessionContent.canResume(snap, profile.id, today),

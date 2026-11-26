@@ -1,4 +1,4 @@
-# AyaIlmu store release status (2026-11-15)
+# AyaIlmu store release status (2026-11-26)
 
 Local preparation only. Nothing was uploaded, signed for distribution, registered or deployed.
 Source: branch `ux/ayailmu-copy-and-design` on top of `c103717`.
@@ -8,13 +8,59 @@ Source: branch `ux/ayailmu-copy-and-design` on top of `c103717`.
 | Build | Result | Notes |
 |---|---|---|
 | Android `:app:bundleProdRelease` | **Built**, 9.5 MB `app/build/outputs/bundle/prodRelease/app-prod-release.aab` | Unsigned. Default prod: `id.petalytix.ayailmu`, 0.1.0 (1), target SDK 36, local-only (no account, no sync, no billing). |
-| Android `:app:assembleProdRelease` | **Built**, 6.0 MB `app-prod-release-unsigned.apk` | Minified, lint-vital passed. Never run on a device or emulator (none on this Mac). |
+| Android `:app:assembleProdRelease` | **Built**, 6.0 MB `app-prod-release-unsigned.apk` | Minified, lint passed. Signed copy run on an emulator through a full lesson (2026-11-26). |
 | Android `:app:bundlePublicReleaseCandidate` (account-enabled) | **Not built** | Needs the 11 values in `android/config/public-release-inputs.example.properties`; none exist yet. |
-| iOS unsigned Release archive, device arm64, account-free | **Archive succeeded**, 5.1 MB app | No input values passed: the iOS counterpart of the local-only Android build. Lessons open on a device profile; no sign-in is shown and nothing is sent. |
-| iOS Release, simulator, account-free | **Built and launched** | Opens on "Choose a lesson language to start" with no sign-in. Tapping through was not possible here (simulator input needs `xcode-select`); the same path is covered by the native test below. |
+| iOS unsigned Release archive, device arm64, account-free | **Archive succeeded** (2026-11-26), 5.2 MB app, `UIDeviceFamily` [1] | No input values passed: the iOS counterpart of the local-only Android build. Lessons open on a device profile; no sign-in is shown and nothing is sent. |
+| iOS Release, simulator, account-free | **Tapped through** (2026-11-26) | `AyaIlmuUITests` on an iPhone 17 Pro Max, iOS 26.1: full Indonesian lesson, answers kept after a relaunch. |
 | iOS native app-hosted tests (simulator) | **51 run, 0 failed** | Includes an end-to-end test (device profile, the real Indonesian maths unit, real Kotlin core, answers kept across a restart) and a test that renders the real lesson screen at every step kind (`TEST_RUNNER_AYAILMU_SNAPSHOT_DIR=<dir>` writes the PNGs). |
 | iOS Release, simulator, account-enabled | **Built and launched** | Live origin `https://ayailmu.amarmarf.workers.dev`, declaration `adult-owner-v1`, sync policy `owner-sync-v1`, bundled registry commit. Opens on lessons with the optional "Account & sync" section. Sign-in not tapped through here (no simulator input). Inputs file: `~/Desktop/AyaIlmu-release/ios-account-release.xcconfig` (public values only; team and bundle ID left unset). The server still has `UMAR_NORMAL_RELEASE_READY=false`. |
 | iOS signed archive / IPA | **Not possible yet** | No team and no distribution identity. The app icon now exists; a backend is not needed for a first build. |
+
+## Release-ready pass (2026-11-26): iPhone-only, run on devices, listing
+
+Nothing was uploaded and no store entry, key or consent was created.
+
+**Android, run on an emulator** (AVD Pixel-class, Android 16, the signed `prod-local` APK):
+- First launch (language, birth year, nickname, avatar), a full Indonesian maths lesson (13 steps: number
+  input, slider, choice, true/false, match pairs, tiles, info card), the summary, a kill mid-lesson that resumes
+  at the same step, and a restart with the unit shown done. The privacy link opens the live `/privacy` page.
+- Fixed: the home screen counted the info card as an answer (12 vs 11 on the summary); a one-unit free track
+  offered «Lihat paket» and said a maths pack would unlock everything, though there is nothing to buy; the
+  welcome text promised several subjects; the app asked Google Play about purchases in a build without billing;
+  the AAB split resources by language, so choosing English in the app on an Indonesian phone would have stayed
+  Indonesian (lint `AppBundleLocaleChanges`; language splits are now off).
+- Not fixed, needs a decision: the reviewed pack's wrong-answer text repeats itself («Belum tepat» heading, then
+  «Belum tepat. Begini caranya: …»), which needs content review and a restage; the UI says «kamu» while lesson
+  text says «Anda»; a white navigation-bar strip under the app on Android 16.
+
+**iOS, iPhone-only**:
+- `TARGETED_DEVICE_FAMILY = 1` for every target; the iPad orientation key removed; `ITSAppUsesNonExemptEncryption
+  = NO` in Info.plist.
+- The Debug-only private QA CA build phase and the Debug QA account values (`localhost:58443`, `qa-*`) are removed;
+  the app refused a localhost origin anyway, so Debug was already account-free.
+- Lesson rows now use the unit's own title («Hitung cepat sehari-hari»), as Android does, instead of
+  «Matematika — Pemula (Dewasa) · 01».
+- New UI test target `AyaIlmuUITests` (scheme of the same name, Release): a fresh install picks Indonesian, answers
+  every step of the reviewed unit, finishes, relaunches and checks the answer count (11) is kept. Passed on an
+  iPhone 17 Pro Max simulator, iOS 26.1. `TEST_RUNNER_AYAILMU_STORE_SHOTS=<dir>` saves the screenshots.
+
+**Listing**: `docs/store/LISTING.md` (Indonesian with English, Play and App Store): name, subtitle, descriptions,
+keywords, category, content rating answers, and data safety / privacy label "no data collected" for the
+account-free builds, checked against the code (no network client outside the disabled account code).
+
+### Privacy policy: owner inputs
+
+From `privacy_policy.md`; not filled in here, because each is a fact only the owner can give:
+1. Legal controller and registered company address (PT Petalytix Teknologi Indonesia's address).
+2. Privacy contact, and who owns and answers the `support@petalytix.id` mailbox, with the request process.
+3. Processors: hosting and email providers, what each receives and in which countries.
+4. Lawful basis, and the child / guardian requirements if child profiles stay in the Android app.
+5. Staff access roles, retention periods, deletion from backups and recovery, incident contact.
+6. A tested deletion process, the log inventory, and whether the 6-month export retention promise stands.
+
+The live `/privacy` page describes the account-enabled app; for the account-free release it already says
+learning stays on the device. These inputs are needed before the account-enabled build ships, and the company
+address and contact are needed for any store listing.
 
 ## Android upload key and signed outputs (2026-11-15)
 
@@ -30,8 +76,10 @@ recoverable from anywhere else.
 - `~/Desktop/AyaIlmu-release/AyaIlmu-0.1.0-1-prod-local.aab`: `jarsigner -verify` reports "jar verified".
 - Both are the local-only prod build (no account, sync or billing switched on). The manifest still
   declares INTERNET and BILLING permissions because the prod flavour carries the account and billing code.
-- Not installed or run on any device.
 - Re-signed on 2026-11-15 after the app icon change, with the same key (certificate SHA-256 unchanged).
+- Rebuilt and re-signed on 2026-11-26 after the release-ready fixes; run on an emulator. SHA-256:
+  APK `99f19758f06793e67ed237eaa8e689ccd47a51a3b07f0a96eb54f286d583d77d`,
+  AAB `1f97cd6a6391556c1af7e56b8bf8c54e917911f1f1acf309743eb7d6519194cd`.
 
 ## iOS now works without an account, like Android (2026-11-15)
 
@@ -58,9 +106,10 @@ recoverable from anywhere else.
 - Kept on purpose: the `synthetic` field in packs, answers and the server schema. It is an integrity flag that
   keeps AI-drafted content out of the store build and drives the "made-up practice sentence, not a verse of the
   Qur'an" note; the server registry and database rely on it.
-- Not yet removed (server side, needs the hosting session): the backend's `SYNTHETIC_LAB` data mode (still the
-  default when `UMAR_DATA_MODE` is unset), `cmd/lab-router`, `cmd/dev-auth-keys`, `integration/tunnel` and the
-  local Keycloak/GoTrue QA realms.
+- Removed server side (c476535): `cmd/lab-router`, `cmd/dev-auth-keys`, `integration/tunnel`, the local
+  Keycloak/GoTrue QA realms. `cmd/server` defaults to and accepts only `UMAR_DATA_MODE=NORMAL_ONLY` and
+  `UMAR_AUTH_PROVIDER=gotrue`. The `synthetic` field in the DB schema and wire protocol remains. Live deploy
+  checked 2026-11-26: NORMAL_ONLY set explicitly in aya-hosting; `UMAR_NORMAL_RELEASE_READY` still false.
 
 ## App icon and lesson screens (2026-11-15)
 
@@ -83,7 +132,8 @@ recoverable from anywhere else.
 3. Added `AyaIlmu/PrivacyInfo.xcprivacy` (no tracking; system boot time reason 35F9.1 for answer timing;
    email, user ID, product interaction and other user content, linked, app functionality). The collected-data
    list follows `data_safety.md` and needs the same review as the store answers.
-4. iPad orientations: all four declared for iPad, which upload validation requires for an iPad-capable app.
+4. ~~iPad orientations~~: superseded on 2026-11-26. The app is iPhone-only (`TARGETED_DEVICE_FAMILY = 1`), so the
+   iPad orientation key was removed.
 5. `ios/config/release-inputs.example.xcconfig`: the short list of iOS values, passed with `-xcconfig`.
    Checked that an xcconfig passed this way overrides the project values.
 
@@ -103,7 +153,8 @@ recoverable from anywhere else.
    The release build type has no signing config; sign the built AAB with
    `jarsigner -keystore <your.jks> app-prod-release.aab <alias>`, or decide to add a property-driven
    signing config to `app/build.gradle.kts`.
-3. Run the release build on at least one real phone. It has only been compiled and rendered in tests.
+3. Run the release build on at least one real phone. Done on an emulator (2026-11-26, see below); no physical
+   phone yet.
 4. Console forms needed even for internal testing to be useful later: privacy policy URL, data safety,
    content rating, target audience. Internal testing itself accepts an upload before these are complete.
 
@@ -136,8 +187,8 @@ recoverable from anywhere else.
 5. App icon: done, awaiting the owner's approval. `AyaIlmu/Assets.xcassets/AppIcon.appiconset` holds a 1024 px
    opaque icon (Aya waving in front of an ochre sun), written by `art/tools/ios_icon.py` from the same drawing as
    the Android adaptive icon (`art_app_icon`, key `app_icon` in `art/tools/draw.py`).
-6. Export compliance answer (the app uses only HTTPS and Apple's CryptoKit hashing); either answer in
-   App Store Connect per build or add `ITSAppUsesNonExemptEncryption` to Info.plist.
+6. Export compliance: done. `ITSAppUsesNonExemptEncryption = NO` is in Info.plist (the app uses only HTTPS
+   and CryptoKit SHA-256), so App Store Connect will not ask per build.
 7. Archive with automatic signing in Xcode 27.1 and upload. First real run on a physical iPhone is also
    still outstanding.
 
@@ -158,8 +209,9 @@ recoverable from anywhere else.
   child profiles and a guardian flow. Declaring children in the target audience brings the Families
   policy and (on Apple) Kids-category rules. Simplest consistent choice for a first release: adults
   only, listing text that promises one maths unit and says more is coming, no "for kids" wording.
-- **Screenshots**: none exist for store use. Android phone screenshots need a device or emulator;
-  iOS needs 6.9-inch iPhone and 13-inch iPad sets (or drop iPad from the device family).
+- **Screenshots**: Indonesian sets from the account-free builds are in `docs/store/appstore/screenshots/`
+  (6.9-inch iPhone) and `docs/store/play/screenshots/` (phone). No iPad set is needed (iPhone-only).
+  Captions and Play's feature graphic are not done.
 - **Listing vs content**: `docs/BUILD_PLAN.md` describes several subjects and kids packs; prod ships
   only the reviewed adult maths unit. The listing must describe what is in the build.
 

@@ -12,7 +12,7 @@
     <!-- Onboarding (P3a): language, neutral age screen, nickname -->
     <string name="onb_step">Step %1$d of %2$d</string>
     <string name="onb_welcome_title">Welcome to AyaIlmu</string>
-    <string name="onb_welcome_body">Learn a little every day: languages, maths, science, and social studies and arts. Everything stays on this phone.</string>
+    <string name="onb_welcome_body">Learn a little every day with short lessons and practice. Everything stays on this phone.</string>
     <string name="onb_add_title">Add a profile</string>
     <string name="onb_lang_question">Choose the language for the app and the lessons.</string>
     <string name="onb_age_title">What year were you born?</string>
@@ -611,7 +611,7 @@
     <string name="normal_account_sign_in_again">Sign in again</string>
     <string name="normal_account_invalid_otp">That code is wrong or has expired. Check your email or ask for a new one.</string>
     <string name="normal_account_throttled">Too many attempts. Wait a moment, then try again.</string>
-    <string name="onb_welcome_body_cloud">Learn a little every day: languages, maths, science, and social studies and arts. Everything stays on this phone unless an adult explicitly turns on account sync.</string>
+    <string name="onb_welcome_body_cloud">Learn a little every day with short lessons and practice. Everything stays on this phone unless an adult explicitly turns on account sync.</string>
     <string name="consent_what_body_cloud">Your answers, timing and practice results are stored under a random learner ID. An owner account uses an email only if an adult registers. No real name, phone number, contacts or location.</string>
     <string name="consent_where_body_cloud">Answers stay on this phone unless an adult explicitly turns on account sync. The AyaIlmu course team only sees them if you send an export yourself or that sync is enabled.</string>
     <string name="consent_stop_body_cloud">You can stop at any time. Deleting a profile on this phone removes local data only; it does not delete a cloud account or server data. For files already sent or cloud deletion questions, email %1$s.</string>
