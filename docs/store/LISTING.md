@@ -148,7 +148,7 @@ a 512 × 512 icon and a 1024 × 500 feature graphic, which don't exist yet.
 
 ## 8. Open before submission
 
-1. App icon approval (`ios/AyaIlmu/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png`).
+1. ~~App icon approval~~: approved by the owner on 2026-11-27 (`ios/AyaIlmu/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png`).
 2. The privacy policy blockers in `privacy_policy.md` (see RELEASE_STATUS «Privacy policy: owner inputs»).
    The live `/privacy` page is the published version; `privacy_policy.md` is the older internal draft.
 3. Owner confirmation of the 18+ target audience given the Android child-profile path (§5).

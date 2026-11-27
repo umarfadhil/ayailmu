@@ -1,4 +1,4 @@
-# AyaIlmu store release status (2026-11-26)
+# AyaIlmu store release status (2026-11-27)
 
 Local preparation only. Nothing was uploaded, signed for distribution, registered or deployed.
 Source: branch `ux/ayailmu-copy-and-design` on top of `c103717`.
@@ -31,7 +31,7 @@ Nothing was uploaded and no store entry, key or consent was created.
   Indonesian (lint `AppBundleLocaleChanges`; language splits are now off).
 - Not fixed, needs a decision: the reviewed pack's wrong-answer text repeats itself («Belum tepat» heading, then
   «Belum tepat. Begini caranya: …»), which needs content review and a restage; the UI says «kamu» while lesson
-  text says «Anda»; a white navigation-bar strip under the app on Android 16.
+  text says «Anda». (The white navigation-bar strip under the app on Android 16 was fixed on 2026-11-27, below.)
 
 **iOS, iPhone-only**:
 - `TARGETED_DEVICE_FAMILY = 1` for every target; the iPad orientation key removed; `ITSAppUsesNonExemptEncryption
@@ -62,6 +62,22 @@ The live `/privacy` page describes the account-enabled app; for the account-free
 learning stays on the device. These inputs are needed before the account-enabled build ships, and the company
 address and contact are needed for any store listing.
 
+## Android navigation-bar strip fixed (2026-11-27)
+
+- Cause: `enableEdgeToEdge()` with its defaults leaves the platform's navigation-bar contrast enforcement on, so
+  with 3-button navigation Android drew its own near-white scrim over the paper: a white band under every screen
+  (visible in the first Play screenshots). The paper background itself already ran behind the bars.
+- Fix: `enablePaperEdgeToEdge()` (`android/app/src/main/java/id/petalytix/ayailmu/SystemBars.kt`): both bars
+  transparent, contrast enforcement off, icon colour still following light/dark. `MainActivity` also re-applies it
+  on a configuration change, because `uiMode` is handled without recreating the activity, so a live switch to
+  dark mode left dark status icons on dark paper. Screens already keep content clear with `safeDrawingPadding()`.
+- Test: `SystemBarsTest` (Robolectric, API 35 and API 29 night): navigation and status bars transparent,
+  navigation contrast not enforced.
+- Checked on the emulator (Android 16): 3-button and gesture navigation, light and dark, home, a lesson step with
+  the keyboard open, and the summary. On this emulator image the 3-button icons are drawn white whatever the app
+  asks (system Settings shows the same), so they are pale on the paper there; gesture navigation is clean.
+- Play screenshots re-taken in gesture navigation (`docs/store/play/screenshots/`, 1080 × 2400, no strip).
+
 ## Android upload key and signed outputs (2026-11-15)
 
 Created at the owner's request. The keystore and its password file are outside the repo, in
@@ -80,6 +96,9 @@ recoverable from anywhere else.
 - Rebuilt and re-signed on 2026-11-26 after the release-ready fixes; run on an emulator. SHA-256:
   APK `99f19758f06793e67ed237eaa8e689ccd47a51a3b07f0a96eb54f286d583d77d`,
   AAB `1f97cd6a6391556c1af7e56b8bf8c54e917911f1f1acf309743eb7d6519194cd`.
+- Rebuilt and re-signed on 2026-11-27 after the navigation-bar fix (same key); run on the emulator. SHA-256:
+  APK `3e6708da9c0edee02a5c25063aa79366cc865a66495502aa6375093360ffdf84`,
+  AAB `84cdb546a015be1c71dde6b63422ccdca9b7657c33f282faff489d2623a9339b`.
 
 ## iOS now works without an account, like Android (2026-11-15)
 
@@ -115,8 +134,8 @@ recoverable from anywhere else.
 
 - One drawing for both platforms: Aya waving in front of an ochre sun, on paper. Android uses it as the adaptive
   icon foreground (no inset; Aya sits in the 66 dp safe zone) with the existing one-colour themed layer; iOS uses a
-  1024 px PNG of it. Seen on the simulator home screen. Like all of Claude's draft art, it needs the owner's
-  approval before it ships (ART_DIRECTION section 7).
+  1024 px PNG of it. Seen on the simulator home screen. **Approved by the owner on 2026-11-27**
+  (`ios/AyaIlmu/Assets.xcassets/AppIcon.appiconset/AppIcon-1024.png` and the matching Android adaptive icon).
 - iOS lesson screen: progress bar (as Android), intro and reading cards, full-width answer buttons, a clearer
   answer area for tiles with a Clear button, match pairs as a list of rows, one prominent Check button,
   "I don't know yet" as a quiet link. Rendered and checked at every step kind of the real Indonesian unit.
@@ -184,7 +203,7 @@ recoverable from anywhere else.
    and its LLVM/libffi dependencies are in `ayailmu-unified-source/ios-toolchain/` (1.4 GB+, outside the
    checkout). Rebuild the core with `scripts/build-shared-core.sh` after any change to the Android
    model/content/engine sources it is derived from.
-5. App icon: done, awaiting the owner's approval. `AyaIlmu/Assets.xcassets/AppIcon.appiconset` holds a 1024 px
+5. App icon: done, approved by the owner on 2026-11-27. `AyaIlmu/Assets.xcassets/AppIcon.appiconset` holds a 1024 px
    opaque icon (Aya waving in front of an ochre sun), written by `art/tools/ios_icon.py` from the same drawing as
    the Android adaptive icon (`art_app_icon`, key `app_icon` in `art/tools/draw.py`).
 6. Export compliance: done. `ITSAppUsesNonExemptEncryption = NO` is in Info.plist (the app uses only HTTPS
