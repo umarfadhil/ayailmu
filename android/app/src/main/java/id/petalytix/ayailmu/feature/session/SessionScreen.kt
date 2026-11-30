@@ -575,7 +575,7 @@ private fun SessionFeedbackPreview() {
                                 help = emptyList(),
                             ),
                         phase = SessionState.Phase.FEEDBACK,
-                        feedback = FeedbackView("DEMO-P01", Outcome.PENDING, listOf("Jawaban Anda kami simpan untuk dicek.")),
+                        feedback = FeedbackView("DEMO-P01", Outcome.PENDING, listOf("Jawabanmu kami simpan untuk dicek.")),
                     ),
                 onEvent = {},
                 onClose = {},

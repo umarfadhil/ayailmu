@@ -11,7 +11,7 @@ import zipfile
 
 
 PACK = "packs/matematika/mat-a-local/v1.json"
-PACK_SHA256 = "7ed58f9684e68f6fef43fcd9ea3e65ff50e530663cec495f207bce20b1bcab0c"
+PACK_SHA256 = "de06a6151bc96d5528a642135e768fbe6f7aa703c667972b400f4b040f97089b"
 SHARED = {
     "art/index.json",
     "audio/index.json",
@@ -87,7 +87,7 @@ class ReviewedProductionAssetsTest(unittest.TestCase):
         for path in packs:
             pack = json.loads(path.read_text())
             self.assertFalse(pack["synthetic"])
-            self.assertEqual("mat-a-local-pemula-0.3", pack["meta"]["content_version"])
+            self.assertEqual("mat-a-local-pemula-0.4", pack["meta"]["content_version"])
             self.assertEqual(14, len(pack["items"]))
             self.assertEqual(1, len(pack["screens"]))
             self.assertTrue(all(i["review_status"] == "approved" for i in pack["items"]))

@@ -29,9 +29,8 @@ Nothing was uploaded and no store entry, key or consent was created.
   welcome text promised several subjects; the app asked Google Play about purchases in a build without billing;
   the AAB split resources by language, so choosing English in the app on an Indonesian phone would have stayed
   Indonesian (lint `AppBundleLocaleChanges`; language splits are now off).
-- Not fixed, needs a decision: the reviewed pack's wrong-answer text repeats itself («Belum tepat» heading, then
-  «Belum tepat. Begini caranya: …»), which needs content review and a restage; the UI says «kamu» while lesson
-  text says «Anda». (The white navigation-bar strip under the app on Android 16 was fixed on 2026-11-27, below.)
+- The repeated «Belum tepat» and the «kamu»/«Anda» mix were fixed on 2026-11-30 (below). The white
+  navigation-bar strip under the app on Android 16 was fixed on 2026-11-27, below.
 
 **iOS, iPhone-only**:
 - `TARGETED_DEVICE_FAMILY = 1` for every target; the iPad orientation key removed; `ITSAppUsesNonExemptEncryption
@@ -61,6 +60,36 @@ From `privacy_policy.md`; not filled in here, because each is a fact only the ow
 The live `/privacy` page describes the account-enabled app; for the account-free release it already says
 learning stays on the device. These inputs are needed before the account-enabled build ships, and the company
 address and contact are needed for any store listing.
+
+## Wording: «kamu» everywhere, «Belum tepat» once (2026-11-30)
+
+Owner decision. Legal pages (privacy, delete-account) are unchanged.
+- App UI (Android `strings.xml`, iOS `Localizable.strings`, the session screen) and the store listing now say
+  «kamu» throughout; each «Anda» was rewritten («akun Anda» → «akunmu», etc.), not replaced blindly.
+- Wrong answer: the heading says «Belum tepat» once and the feedback starts with the worked answer
+  («Begini caranya: …»). Android already had the heading; iOS now shows the same heading («Betul»,
+  «Belum tepat», «Tidak apa-apa») above the feedback, so the pack text no longer repeats it.
+- The reviewed pack `mat-a-local` is now `mat-a-local-pemula-0.4`, SHA-256
+  `de06a6151bc96d5528a642135e768fbe6f7aa703c667972b400f4b040f97089b` (was 0.3, `7ed58f96…`). Only wording
+  changed; items, answers, keys, tolerances, pools, rules and scheduling are identical. The change is recorded in
+  `provenance.json` («revision») and was not independently re-reviewed. Re-pinned in provenance, the asset test,
+  the client proof, the iOS catalog and `LearningTests`.
+- Follow-up, account-enabled builds only: the server registry (`backend-umar/candidates/reviewed-math/`) still
+  pins 0.3 / `7ed58f96…` and was not changed or deployed. It must be re-pinned before an account build ships.
+- Not changed: the unshipped packs under `android/content/src/main/assets/packs/` (not in prod) still say «Anda»
+  and «Belum tepat.».
+- Tests: Android gate (engine, content, sync, data, billing, app demoDebug/prodDebug/prodRelease, lint, prod
+  release builds) passes; iOS app-hosted 51/0, Swift package 99/0, `ios/tests` 28/0. The iOS store UI test passes
+  on a clean install.
+- **Known problem, upgrade path (iOS)**: a profile with progress recorded under pack 0.3 cannot open the 0.4
+  lesson («Pelajaran ini belum bisa dibuka»; home says «Kemajuan belajar belum bisa dipastikan»). iOS stores the
+  pack proof per track and refuses a different one (`LearningStore.projection`, `LearningStore.swift:98`;
+  `LessonSession.init`, `SharedLearning.swift:144`). A clean install works. Nothing has shipped, so only devices
+  that ran an earlier build are affected, but an upgrade path is needed before any content update ships. Android's
+  proof checks are in `core/sync` only (account builds); its local path was not checked on the emulator this time.
+- Screenshots: App Store set re-taken (`docs/store/appstore/screenshots/`; 02-slider is the one whose text
+  changed). **Play 03-slider still needs retaking**: it still shows «Geser ke perkiraan Anda.» (the emulator was
+  unresponsive under host load). Play 02-feedback is a correct answer and is unchanged.
 
 ## Android navigation-bar strip fixed (2026-11-27)
 
@@ -99,6 +128,10 @@ recoverable from anywhere else.
 - Rebuilt and re-signed on 2026-11-27 after the navigation-bar fix (same key); run on the emulator. SHA-256:
   APK `3e6708da9c0edee02a5c25063aa79366cc865a66495502aa6375093360ffdf84`,
   AAB `84cdb546a015be1c71dde6b63422ccdca9b7657c33f282faff489d2623a9339b`.
+- Rebuilt and re-signed on 2026-11-30 after the «kamu» and «Belum tepat» wording change (same key, certificate
+  SHA-256 unchanged); `apksigner verify` and `jarsigner -verify` pass. SHA-256:
+  APK `bb35f1305b3867d2a140d9cccd8b161d1ec75631e0b27598c814d1a52701d615`,
+  AAB `1eca28844ea40fc8068adadd43a08ce235f2cc092bb60b6fc91c714bb41d4b59`.
 
 ## iOS now works without an account, like Android (2026-11-15)
 

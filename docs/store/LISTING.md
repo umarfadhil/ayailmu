@@ -52,7 +52,7 @@ Indonesian (primary):
 > • Bahasa Indonesia dan Inggris.
 >
 > Tanpa akun, tanpa iklan
-> Anda bisa langsung belajar tanpa mendaftar. Jawaban dan kemajuan Anda tersimpan di HP ini saja dan tidak
+> Kamu bisa langsung belajar tanpa mendaftar. Jawaban dan kemajuanmu tersimpan di HP ini saja dan tidak
 > dikirim ke server kami.
 >
 > Materi lain sedang disiapkan.
@@ -83,6 +83,7 @@ English (second listing language):
 > AyaIlmu is meant for adults.
 
 Notes:
+- The listing addresses the reader as «kamu», like the app (owner decision, 2026-11-30).
 - Don't add "sains", "bahasa", "anak", "keluarga" or "kurikulum": none of that ships.
 - Promotional text (App Store, 170, editable without review), optional:
   «Trik hitung cepat untuk belanja, patungan, dan perjalanan. Tanpa akun, tanpa iklan.»

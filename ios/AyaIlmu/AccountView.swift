@@ -278,6 +278,9 @@ struct LessonView: View {
     @State private var sliderValue:Double?; @State private var sequence:[String] = []; @State private var pairings:[String:String] = [:]
     @Environment(\.dismiss) private var dismiss
     private let teal = Color(red:0.08,green:0.39,blue:0.36)
+    private func outcomeHeading(_ outcome:String?) -> LocalizedStringKey? {
+        switch outcome { case "correct": return "Correct"; case "wrong": return "Not yet"; case "dont_know": return "That’s okay"; default: return nil }
+    }
     var body: some View {
         ScrollView {
             VStack(alignment:.leading,spacing:20) {
@@ -293,7 +296,11 @@ struct LessonView: View {
                 }
                 if let item = session?.current { question(item).id(item.id) }
                 if let feedback = session?.lastFeedback, !feedback.isEmpty {
-                    VStack(alignment:.leading,spacing:8) { ForEach(feedback,id:\.self) { Text($0).fixedSize(horizontal:false,vertical:true) } }
+                    VStack(alignment:.leading,spacing:8) {
+                        // The outcome is said once, here; the pack's feedback text then explains (no repeated «Belum tepat»).
+                        if let heading = outcomeHeading(session?.lastOutcome) { Text(heading).font(.headline).accessibilityIdentifier("lesson.outcome") }
+                        ForEach(feedback,id:\.self) { Text($0).fixedSize(horizontal:false,vertical:true) }
+                    }
                         .padding(16).frame(maxWidth:.infinity,alignment:.leading).background(teal.opacity(0.08),in:RoundedRectangle(cornerRadius:16))
                 }
                 if session?.canAdvance == true { Button { advance() } label: { Text("Continue").fontWeight(.semibold).frame(maxWidth:.infinity).padding(.vertical,7) }.buttonStyle(.borderedProminent).tint(teal).accessibilityIdentifier("lesson.continue") }

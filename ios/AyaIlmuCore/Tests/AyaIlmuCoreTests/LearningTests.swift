@@ -106,7 +106,7 @@ func fixtureProof() -> PackProof { PackProof(track:"math",contentVersion:"v1",ru
             XCTAssertEqual(lesson.id,"mat-a-local:01"); XCTAssertEqual(lesson.language,language)
             XCTAssertEqual(Set(lesson.items.map(\.id)),expectedIDs)
             XCTAssertEqual(lesson.screens.map(\.id),["MAT-A-P-01-S1"])
-            XCTAssertEqual(lesson.proof.packSHA256,"7ed58f9684e68f6fef43fcd9ea3e65ff50e530663cec495f207bce20b1bcab0c")
+            XCTAssertEqual(lesson.proof.packSHA256,"de06a6151bc96d5528a642135e768fbe6f7aa703c667972b400f4b040f97089b")
             XCTAssertEqual(lesson.proof.rulesSHA256,"1871e9d58f00593138026d7adb332b870b31b9cb5c03b874aae0fdfa68440ce9")
             XCTAssertEqual(lesson.proof.sourceCommit,source)
         }
@@ -505,7 +505,7 @@ extension LearningTests {
         let event = try XCTUnwrap(JSONSerialization.jsonObject(with:Data(submission.eventPayload.utf8)) as? [String:Any])
         XCTAssertEqual(event["item_id"] as? String,item.id)
         XCTAssertEqual(event["track"] as? String,"mat-a-local")
-        XCTAssertEqual(event["content_version"] as? String,"mat-a-local-pemula-0.3")
+        XCTAssertEqual(event["content_version"] as? String,"mat-a-local-pemula-0.4")
         XCTAssertEqual(event["review_status"] as? String,"approved")
         XCTAssertEqual(event["outcome"] as? String,isReading ? "not_assessed":"dont_know")
         XCTAssertFalse(event["synthetic"] as? Bool ?? false)

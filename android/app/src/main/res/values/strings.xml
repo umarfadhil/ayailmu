@@ -131,7 +131,7 @@
     <string name="dev_create_profile_en">Buat profil uji berbahasa Inggris</string>
     <string name="dev_delete_all">Hapus semua data</string>
     <string name="dev_delete_confirm_title">Hapus semua data?</string>
-    <string name="dev_delete_confirm_body">Semua profil, jawaban, sesi tersimpan, dan bukti pemulihan penghapusan akun di HP ini akan dihapus. Ini tidak menghapus data server atau membatalkan penghapusan server yang sudah diminta. Anda dapat kehilangan akses untuk memeriksa penghapusan yang belum selesai di sini. Tindakan ini tidak bisa dibatalkan.</string>
+    <string name="dev_delete_confirm_body">Semua profil, jawaban, sesi tersimpan, dan bukti pemulihan penghapusan akun di HP ini akan dihapus. Ini tidak menghapus data server atau membatalkan penghapusan server yang sudah diminta. Kamu bisa kehilangan akses untuk memeriksa penghapusan yang belum selesai di sini. Tindakan ini tidak bisa dibatalkan.</string>
     <string name="dev_delete_confirm_yes">Hapus</string>
     <string name="dev_cancel">Batal</string>
     <string name="dev_free_tier_off">Simulasikan versi gratis: mati (semua unit terbuka)</string>
@@ -317,7 +317,7 @@
     <string name="home_track_units">Unit</string>
     <string name="home_survey_title_day7">Seminggu bersama Bahasa Arab</string>
     <string name="home_survey_title_end">Uji coba hampir selesai</string>
-    <string name="home_survey_title_background">Sedikit tentang latar belakang Anda</string>
+    <string name="home_survey_title_background">Sedikit tentang latar belakangmu</string>
     <string name="home_survey_body_background">Empat pertanyaan singkat yang belum terisi. Semuanya boleh dilewati.</string>
     <string name="home_survey_body">Lima pertanyaan singkat tentang pengalamanmu. Jawabannya tersimpan di HP ini.</string>
     <string name="home_survey_open">Isi survei</string>
@@ -382,10 +382,10 @@
     <string name="survey_later">Nanti saja</string>
     <string name="survey_clarity_scale">1 = sangat sulit dipahami, 5 = sangat jelas</string>
     <string name="survey_text_label">Jawabanmu (boleh kosong)</string>
-    <string name="survey_q_e_b1">Bagaimana Anda dulu belajar membaca huruf Arab? (boleh pilih lebih dari satu)</string>
-    <string name="survey_q_e_b2">Seberapa sering Anda membaca teks berbahasa Arab sekarang?</string>
-    <string name="survey_q_e_b3">Apakah Anda pernah belajar tata bahasa Arab (nahwu/sharaf)?</string>
-    <string name="survey_q_e_b4">Berapa lama Anda ingin belajar setiap hari?</string>
+    <string name="survey_q_e_b1">Bagaimana dulu kamu belajar membaca huruf Arab? (boleh pilih lebih dari satu)</string>
+    <string name="survey_q_e_b2">Seberapa sering kamu membaca teks berbahasa Arab sekarang?</string>
+    <string name="survey_q_e_b3">Apakah kamu pernah belajar tata bahasa Arab (nahwu/sharaf)?</string>
+    <string name="survey_q_e_b4">Berapa lama kamu ingin belajar setiap hari?</string>
     <string name="survey_o_e_b1_tpa">TPA/TPQ</string>
     <string name="survey_o_e_b1_iqra">Iqra\' di rumah atau masjid</string>
     <string name="survey_o_e_b1_pesantren">Pesantren</string>
@@ -622,8 +622,8 @@
     <string name="normal_account_throttled">Terlalu banyak percobaan. Tunggu sebentar, lalu coba lagi.</string>
     <string name="onb_welcome_body_cloud">Pelajaran tetap di HP ini kecuali orang dewasa secara eksplisit mengaktifkan sinkronisasi akun.</string>
     <string name="consent_what_body_cloud">Jawaban, waktu, dan hasil latihan disimpan dengan ID pelajar acak. Akun pemilik memakai email hanya jika orang dewasa mendaftar. Tanpa nama asli, nomor telepon, kontak, atau lokasi.</string>
-    <string name="consent_where_body_cloud">Jawaban tetap di HP ini kecuali orang dewasa secara eksplisit mengaktifkan sinkronisasi akun. Tim AyaIlmu hanya melihatnya jika Anda mengirim ekspor sendiri atau sinkronisasi itu aktif.</string>
-    <string name="consent_stop_body_cloud">Anda dapat berhenti kapan saja. Menghapus profil di HP hanya menghapus data lokal, bukan akun cloud atau data server. Untuk file yang sudah dikirim atau pertanyaan penghapusan cloud, email %1$s.</string>
+    <string name="consent_where_body_cloud">Jawaban tetap di HP ini kecuali orang dewasa secara eksplisit mengaktifkan sinkronisasi akun. Tim AyaIlmu hanya melihatnya jika kamu mengirim ekspor sendiri atau sinkronisasi itu aktif.</string>
+    <string name="consent_stop_body_cloud">Kamu bisa berhenti kapan saja. Menghapus profil di HP hanya menghapus data lokal, bukan akun cloud atau data server. Untuk file yang sudah dikirim atau pertanyaan penghapusan cloud, email %1$s.</string>
     <string name="settings_data_body_cloud">Data belajar di HP ini bisa diekspor sebagai file. Ekspor tidak mencakup data akun online. Menghapus profil di HP ini tidak menghapus akun atau data di server.</string>
     <string name="settings_delete_profile_body_cloud">Profil dan jawabannya hanya dihapus dari HP ini. Ini tidak menghapus akun cloud atau data server dan tidak dapat dibatalkan.</string>
     <string name="settings_delete_child_body_cloud">Profil anak dan jawabannya hanya dihapus dari HP ini. Profil lain tetap ada. Ini tidak menghapus akun cloud atau data server dan tidak dapat dibatalkan.</string>

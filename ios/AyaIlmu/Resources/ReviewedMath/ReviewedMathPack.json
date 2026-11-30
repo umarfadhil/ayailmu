@@ -1,7 +1,7 @@
 {
   "meta": {
     "schema_version": 1,
-    "content_version": "mat-a-local-pemula-0.3",
+    "content_version": "mat-a-local-pemula-0.4",
     "subject": "matematika",
     "track": "mat-a-local",
     "mode": "casual",
@@ -33,7 +33,7 @@
       "en": "True or false?"
     },
     "P-ESTIMATE": {
-      "id": "Geser ke perkiraan Anda.",
+      "id": "Geser ke perkiraanmu.",
       "en": "Slide to your estimate."
     },
     "P-MATCH": {
@@ -49,7 +49,7 @@
       "en": "Build the answer from the tiles."
     },
     "P-GEM": {
-      "id": "Tahukah Anda?",
+      "id": "Tahukah kamu?",
       "en": "Did you know?"
     }
   },
@@ -59,24 +59,24 @@
       "en": "Right. {model}"
     },
     "FB-NO-MODEL": {
-      "id": "Belum tepat. Begini caranya: {model}",
-      "en": "Not quite. Here's how: {model}"
+      "id": "Begini caranya: {model}",
+      "en": "Here's how: {model}"
     },
     "FB-DONTKNOW": {
-      "id": "Tidak apa-apa, begini caranya: {model}",
-      "en": "No problem, here's how: {model}"
+      "id": "Begini caranya: {model}",
+      "en": "Here's how: {model}"
     },
     "FB-GEM": {
       "id": "Satu fakta matematika untuk disimak.",
       "en": "One mathematical fact to consider."
     },
     "FB-NO-ROUND": {
-      "id": "Belum tepat. Coba bulatkan dulu, lalu sesuaikan selisihnya. {model}",
-      "en": "Not quite. Try rounding first, then adjust for the difference. {model}"
+      "id": "Coba bulatkan dulu, lalu sesuaikan selisihnya. {model}",
+      "en": "Try rounding first, then adjust for the difference. {model}"
     },
     "FB-NO-MONEY": {
-      "id": "Belum tepat. Tulis angkanya satu per satu, lalu hitung lagi. {model}",
-      "en": "Not quite. Write the amounts down one by one, then work it out again. {model}"
+      "id": "Tulis angkanya satu per satu, lalu hitung lagi. {model}",
+      "en": "Write the amounts down one by one, then work it out again. {model}"
     },
     "FB-NO-ESTIMATE": {
       "id": "Masih agak jauh. Perkiraan cukup dekat saja, tidak harus persis. {model}",
@@ -116,7 +116,7 @@
           "en": "A two-digit number times 11? Add its digits and put the sum in the middle: 11 × 43 = 4 (4 + 3) 3 = 473. If the sum is 10 or more, carry 1 to the front: 11 × 68 = 748."
         },
         {
-          "id": "Patungan makan? Bagi total dengan jumlah orang untuk mendapatkan bagian yang sama persis. Jika diminta memperkirakan uang yang perlu dikumpulkan, Anda dapat membulatkan tiap bagian ke atas ke ribuan terdekat supaya tidak kurang.",
+          "id": "Patungan makan? Bagi total dengan jumlah orang untuk mendapatkan bagian yang sama persis. Jika diminta memperkirakan uang yang perlu dikumpulkan, kamu bisa membulatkan tiap bagian ke atas ke ribuan terdekat supaya tidak kurang.",
           "en": "Splitting a bill? Divide the total by the number of people to find each exact share. If asked to estimate how much to collect, you can round each share up to the nearest thousand so the collection is not short."
         }
       ],
@@ -166,7 +166,7 @@
         "dont_know": "FB-DONTKNOW"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     },
     {
       "item_id": "MAT-A-P-01-002",
@@ -185,7 +185,7 @@
         {
           "word": "",
           "meaning": {
-            "id": "Struk belanja Anda: Rp18.900, Rp31.500, Rp9.800, dan Rp24.700. Kira-kira berapa totalnya?",
+            "id": "Struk belanjamu: Rp18.900, Rp31.500, Rp9.800, dan Rp24.700. Kira-kira berapa totalnya?",
             "en": "Your receipt: Rp18,900, Rp31,500, Rp9,800 and Rp24,700. Roughly what's the total?"
           }
         }
@@ -213,7 +213,7 @@
         "dont_know": "FB-DONTKNOW"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     },
     {
       "item_id": "MAT-A-P-01-003",
@@ -278,7 +278,7 @@
         "dont_know": "FB-DONTKNOW"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     },
     {
       "item_id": "MAT-A-P-01-004",
@@ -329,7 +329,7 @@
         "dont_know": "FB-DONTKNOW"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     },
     {
       "item_id": "MAT-A-P-01-005",
@@ -367,7 +367,7 @@
         "dont_know": "FB-DONTKNOW"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     },
     {
       "item_id": "MAT-A-P-01-006",
@@ -465,7 +465,7 @@
         "dont_know": "FB-DONTKNOW"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     },
     {
       "item_id": "MAT-A-P-01-007",
@@ -487,7 +487,7 @@
         "correct": "FB-GEM"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     },
     {
       "item_id": "MAT-A-P-01-008",
@@ -529,7 +529,7 @@
         "dont_know": "FB-DONTKNOW"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     },
     {
       "item_id": "MAT-A-P-01-009",
@@ -593,7 +593,7 @@
         "dont_know": "FB-DONTKNOW"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     },
     {
       "item_id": "MAT-A-P-01-010",
@@ -613,7 +613,7 @@
         {
           "word": "",
           "meaning": {
-            "id": "Misalkan bensin Rp10.000 per liter dan motor Anda menempuh 40 km per liter. Kira-kira berapa biaya bensin untuk perjalanan 300 km?",
+            "id": "Misalkan bensin Rp10.000 per liter dan motormu menempuh 40 km per liter. Kira-kira berapa biaya bensin untuk perjalanan 300 km?",
             "en": "Say fuel is Rp10,000 a litre and your motorbike does 40 km per litre. Roughly what will fuel cost for a 300 km trip?"
           }
         }
@@ -641,7 +641,7 @@
         "dont_know": "FB-DONTKNOW"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     },
     {
       "item_id": "MAT-A-P-01-011",
@@ -717,7 +717,7 @@
         "dont_know": "FB-DONTKNOW"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     },
     {
       "item_id": "MAT-A-P-01-012",
@@ -784,7 +784,7 @@
         "dont_know": "FB-DONTKNOW"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     },
     {
       "item_id": "MAT-A-P-01-013",
@@ -826,7 +826,7 @@
         "dont_know": "FB-DONTKNOW"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     },
     {
       "item_id": "MAT-A-P-01-014",
@@ -890,7 +890,7 @@
         "dont_know": "FB-DONTKNOW"
       },
       "review_status": "approved",
-      "content_version": "mat-a-local-pemula-0.3"
+      "content_version": "mat-a-local-pemula-0.4"
     }
   ]
 }

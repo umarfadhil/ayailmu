@@ -7,7 +7,7 @@
   },
   "derivation": {
     "profile": "localPilot",
-    "contentVersion": "mat-a-local-pemula-0.3",
+    "contentVersion": "mat-a-local-pemula-0.4",
     "screenIds": [
       "MAT-A-P-01-S1"
     ],
@@ -52,8 +52,21 @@
       "No other unit, original pack, children or specialist subject reviewed",
       "No live registry/runtime/mail/device activation"
     ],
-    "packSHA256": "7ed58f9684e68f6fef43fcd9ea3e65ff50e530663cec495f207bce20b1bcab0c",
+    "packSHA256": "de06a6151bc96d5528a642135e768fbe6f7aa703c667972b400f4b040f97089b",
     "authoringGuidelineDecision": "The guide targets two REMED items per unit and also asks for one per skill. This bounded three-skill derivative uses three REMED items to cover every practice skill, retaining ten practice questions within the stated 8–12 range."
+  },
+  "revision": {
+    "contentVersion": "mat-a-local-pemula-0.4",
+    "previousContentVersion": "mat-a-local-pemula-0.3",
+    "previousPackSHA256": "7ed58f9684e68f6fef43fcd9ea3e65ff50e530663cec495f207bce20b1bcab0c",
+    "date": "2026-11-30",
+    "approvedBy": "owner (wording decision)",
+    "changes": [
+      "Indonesian address changed from \"Anda\" to \"kamu\" to match the app UI (5 strings)",
+      "Wrong and don't-know feedback no longer repeat the app's outcome heading (\"Belum tepat\", \"Tidak apa-apa\"; English \"Not quite\", \"No problem\")"
+    ],
+    "unchanged": "items, answers, keys, tolerances, pools, rules and scheduling",
+    "independentReview": "the 0.3 review record (LOCAL-CONTENT-REVIEW.json) covers the previous text; this wording revision was not re-reviewed"
   },
   "activation": {
     "enabledByDefault": false,

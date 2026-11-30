@@ -128,6 +128,8 @@ public struct ApprovedLessonLibrary: Sendable {
     public var isDone:Bool { saved.snapshot.phase == "done" }
     public var current:LessonItem? { saved.snapshot.phase == "step" ? lesson.items.first{$0.id == saved.snapshot.currentItemID}:nil }
     public var lastFeedback:[String] { saved.snapshot.feedbackMessages + saved.snapshot.feedbackIDs.compactMap{lesson.feedback[$0]} }
+    /// The core's outcome for the answer being shown ("correct", "wrong", "dont_know", ...), for the heading above the feedback, as Android shows it.
+    public var lastOutcome:String? { saved.snapshot.phase == "feedback" ? ((((try? JSONSerialization.jsonObject(with:Data(saved.snapshot.stateJSON.utf8))) as? [String:Any])?["feedback"] as? [String:Any])?["outcome"] as? String) : nil }
     public var canAdvance:Bool { ["screen","feedback"].contains(saved.snapshot.phase) }
     public var currentScreen:LessonScreen? { lesson.screens.first{$0.id == saved.snapshot.screenID} }
     private let learning:LearningStore; private let core:SharedLessonCore; private let scope:OwnerScope
