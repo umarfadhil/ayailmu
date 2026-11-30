@@ -67,14 +67,33 @@ public struct OwnerLearner: Codable, Equatable, Sendable {
     public let id:String; public let client_learner_id:String; public let kind:String; public let audience:String; public let lang:String; public let created_by:String?
     public func validate() throws { guard pathID(id), validID(client_learner_id), !client_learner_id.hasPrefix("syn_"), kind == "ADULT", audience == "adults", ["id","en"].contains(lang), created_by == nil || created_by == "" else { throw LearningError.invalidData } }
 }
+/// An earlier reviewed pack (content version and SHA-256) that a newer pack of the same track replaces.
+/// Listed in the bundled catalog next to the newer pack; `ios/tests/test_superseded_packs.py` checks that the newer
+/// pack only rewords text, so progress recorded under a listed pack can carry over.
+public struct SupersededPack: Codable, Hashable, Sendable {
+    public let content_version:String; public let sha256:String
+    public init(content_version:String,sha256:String) { self.content_version = content_version; self.sha256 = sha256 }
+}
 public struct PackProof: Codable, Equatable, Sendable {
     public let track:String; public let contentVersion:String; public let rulesVersion:String; public let packSHA256:String; public let rulesSHA256:String; public let sourceCommit:String
     public init(track:String,contentVersion:String,rulesVersion:String,packSHA256:String,rulesSHA256:String,sourceCommit:String) { self.track = track; self.contentVersion = contentVersion; self.rulesVersion = rulesVersion; self.packSHA256 = packSHA256; self.rulesSHA256 = rulesSHA256; self.sourceCommit = sourceCommit }
+    /// True when `old` is a pack of the same track and rules that `list` (this pack's catalog entry) says this pack replaces.
+    func supersedes(_ old:PackProof,list:[SupersededPack]) -> Bool {
+        old != self && old.track == track && old.rulesVersion == rulesVersion && old.rulesSHA256 == rulesSHA256 && list.contains(SupersededPack(content_version:old.contentVersion,sha256:old.packSHA256))
+    }
     func validate() throws { guard validID(track), validID(contentVersion), validID(rulesVersion), [packSHA256,rulesSHA256].allSatisfy({$0.range(of:"^[a-f0-9]{64}$",options:.regularExpression) != nil}), sourceCommit.range(of:"^[a-f0-9]{40}$",options:.regularExpression) != nil else { throw LearningError.invalidData } }
 }
 struct Catalog: Decodable {
-    struct Pack: Decodable { let track:String; let content_version:String; let rules_version:String; let sha256:String; let rules_sha256:String }
+    struct Pack: Decodable { let track:String; let content_version:String; let rules_version:String; let sha256:String; let rules_sha256:String; let supersedes:[SupersededPack]? }
     let source_commit:String; let packs:[Pack]
+    /// The earlier packs the (already verified) pack explicitly replaces. Empty when it lists none.
+    func superseded(by proof:PackProof) throws -> [SupersededPack] {
+        guard let pack = packs.first(where:{$0.track == proof.track && $0.content_version == proof.contentVersion && $0.sha256 == proof.packSHA256}) else { throw LearningError.noContent }
+        let list = pack.supersedes ?? []
+        guard list.count <= 100, Set(list).count == list.count else { throw LearningError.noContent }
+        for old in list { guard validID(old.content_version), old.sha256.range(of:"^[a-f0-9]{64}$",options:.regularExpression) != nil, old.content_version != proof.contentVersion, old.sha256 != proof.packSHA256 else { throw LearningError.noContent } }
+        return list
+    }
     func verify(_ proofs:[PackProof],source:String) throws {
         guard source_commit == source, !proofs.isEmpty, packs.count <= 1000 else { throw LearningError.noContent }
         for proof in proofs { try proof.validate(); guard proof.sourceCommit == source, packs.filter({$0.track == proof.track && $0.content_version == proof.contentVersion && $0.rules_version == proof.rulesVersion && $0.sha256 == proof.packSHA256 && $0.rules_sha256 == proof.rulesSHA256}).count == 1 else { throw LearningError.noContent } }

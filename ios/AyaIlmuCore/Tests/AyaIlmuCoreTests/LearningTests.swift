@@ -351,6 +351,84 @@ extension LearningTests {
     }
 }
 
+/// Progress under an earlier pack carries over only to a pack whose catalog entry lists it (same track and rules).
+extension LearningTests {
+    private func supersedeFixturePack(version:String,prompt:String) -> Data {
+        Data("{\"meta\":{\"schema_version\":1,\"track\":\"math\",\"content_version\":\"\(version)\",\"audiences\":[\"adults\"],\"instruction_langs\":[\"en\"],\"title\":{\"en\":\"Fixture only\"}},\"synthetic\":false,\"prompts\":{\"P\":{\"en\":\"\(prompt)\"}},\"screens\":[],\"items\":[{\"item_id\":\"ITEM-A\",\"unit\":\"01\",\"audience\":\"adults\",\"type\":\"choose\",\"pool\":\"PRACT\",\"skills\":[\"skill-a\"],\"review_status\":\"approved\",\"prompt_id\":\"P\",\"options\":[{\"id\":\"a\",\"text\":{\"en\":\"Fixture A\"},\"correct\":true}]}]}".utf8)
+    }
+    private func supersedeFixtureLesson(pack:Data,rules:Data,supersedes:[[String:String]]?) throws -> ApprovedLesson {
+        let proof = ApprovedLessonLibrary.proof(pack:pack,rules:rules,source:String(repeating:"c",count:40))
+        var entry:[String:Any] = ["track":"math","content_version":proof.contentVersion,"rules_version":proof.rulesVersion,"sha256":proof.packSHA256,"rules_sha256":proof.rulesSHA256]
+        if let supersedes { entry["supersedes"] = supersedes }
+        let catalog = try JSONSerialization.data(withJSONObject:["source_commit":proof.sourceCommit,"packs":[entry]])
+        guard let lesson = try ApprovedLessonLibrary.load(pack:pack,rules:rules,catalog:catalog,source:proof.sourceCommit,language:"en").lessons.first else { throw LearningError.noContent }
+        return lesson
+    }
+    private func encoded(_ state:LearningPartition) throws -> Data { let e = JSONEncoder(); e.outputFormatting = .sortedKeys; return try e.encode(state) }
+    /// A v1 profile with one recorded answer and a v1 lesson in progress.
+    private func profileWithEarlierPackProgress() async throws -> (AccountStore,LearningStore,SQLiteJournal,ApprovedLesson,Data) {
+        let(account,store,journal,_,_) = try await fixture()
+        let rules = Data("{\"track\":\"math\",\"rules_version\":\"r1\"}".utf8)
+        let v1 = try supersedeFixtureLesson(pack:supersedeFixturePack(version:"v1",prompt:"Fixture prompt"),rules:rules,supersedes:nil)
+        let session = try LessonSession(lesson:v1,learning:store,core:FixtureSharedLessonCore())
+        try session.submit(responseJSON:"{\"kind\":\"choice\",\"option_id\":\"a\"}")
+        let state = try journal.read(store.scope!)
+        XCTAssertEqual(state.proofs["math"],v1.proof); XCTAssertEqual(state.answers.count,1); XCTAssertEqual(state.savedSession?.proof,v1.proof)
+        return(account,store,journal,v1,rules)
+    }
+
+    func testListedEarlierPackMigratesOnceAndKeepsAnswers() async throws {
+        let(account,store,journal,v1,rules) = try await profileWithEarlierPackProgress()
+        let before = try journal.read(store.scope!)
+        let v2 = try supersedeFixtureLesson(pack:supersedeFixturePack(version:"v2",prompt:"Reworded prompt"),rules:rules,supersedes:[["content_version":"v1","sha256":v1.proof.packSHA256]])
+        XCTAssertEqual(v2.supersedes,[SupersededPack(content_version:"v1",sha256:v1.proof.packSHA256)])
+        try store.adoptSupersedingPack(v2)
+        let after = try journal.read(store.scope!)
+        XCTAssertEqual(after.proofs["math"],v2.proof)
+        XCTAssertEqual(after.answers.mapValues(\.payload),before.answers.mapValues(\.payload)) // answers kept byte for byte
+        XCTAssertEqual(after.eventOrder,before.eventOrder)
+        XCTAssertEqual(try store.historyJSON(),try { let s = try JSONSerialization.data(withJSONObject:before.eventOrder!.map{before.answers[$0]!.payload},options:.sortedKeys); return String(data:s,encoding:.utf8)! }())
+        XCTAssertNil(after.savedSession) // the core only resumes a session of the same content version
+        // Saved: a reopened store sees the new pin; a second migration changes nothing.
+        let migrated = try encoded(after)
+        try store.adoptSupersedingPack(v2)
+        XCTAssertEqual(try encoded(journal.read(store.scope!)),migrated)
+        let reopened = LearningStore(session:try account.ownerSession(),journal:journal); try reopened.restoreOfflineProfiles(); try reopened.select("server-a")
+        try reopened.adoptSupersedingPack(v2)
+        XCTAssertEqual(try encoded(journal.read(store.scope!)),migrated)
+        // The new lesson opens (it re-pins on its own as well), and the old pack is now refused.
+        let opened = try LessonSession(lesson:v2,learning:store,core:FixtureSharedLessonCore())
+        XCTAssertEqual(opened.position,0); XCTAssertEqual(try journal.read(store.scope!).savedSession?.proof,v2.proof)
+        XCTAssertThrowsError(try store.capture(fixtureEvent,proof:v1.proof))
+        XCTAssertEqual(try store.summary().localAnswers,1)
+    }
+
+    func testUnlistedTamperedOrDifferentRulesPackIsStillRefused() async throws {
+        let(_,store,journal,v1,rules) = try await profileWithEarlierPackProgress()
+        let before = try encoded(journal.read(store.scope!))
+        let reworded = supersedeFixturePack(version:"v2",prompt:"Reworded prompt")
+        let tampered = String(v1.proof.packSHA256.dropLast())+(v1.proof.packSHA256.hasSuffix("0") ? "1":"0")
+        let refused:[ApprovedLesson] = [
+            try supersedeFixtureLesson(pack:reworded,rules:rules,supersedes:nil), // lists nothing
+            try supersedeFixtureLesson(pack:reworded,rules:rules,supersedes:[["content_version":"v1","sha256":tampered]]), // wrong hash
+            try supersedeFixtureLesson(pack:reworded,rules:rules,supersedes:[["content_version":"v0","sha256":v1.proof.packSHA256]]), // wrong version
+            try supersedeFixtureLesson(pack:reworded,rules:Data("{\"track\":\"math\",\"rules_version\":\"r2\"}".utf8),supersedes:[["content_version":"v1","sha256":v1.proof.packSHA256]]), // other rules
+        ]
+        for lesson in refused {
+            try store.adoptSupersedingPack(lesson)
+            XCTAssertThrowsError(try LessonSession(lesson:lesson,learning:store,core:FixtureSharedLessonCore()))
+            XCTAssertEqual(try encoded(journal.read(store.scope!)),before)
+        }
+        // A malformed or self-referencing list makes the pack itself unloadable.
+        XCTAssertThrowsError(try supersedeFixtureLesson(pack:reworded,rules:rules,supersedes:[["content_version":"v1","sha256":"not-a-hash"]]))
+        XCTAssertThrowsError(try supersedeFixtureLesson(pack:reworded,rules:rules,supersedes:[["content_version":"v1","sha256":v1.proof.packSHA256],["content_version":"v1","sha256":v1.proof.packSHA256]]))
+        let selfProof = ApprovedLessonLibrary.proof(pack:reworded,rules:rules,source:String(repeating:"c",count:40))
+        XCTAssertThrowsError(try supersedeFixtureLesson(pack:reworded,rules:rules,supersedes:[["content_version":"v2","sha256":selfProof.packSHA256]]))
+        // The original pack still opens: nothing was migrated.
+        XCTAssertNoThrow(try LessonSession(lesson:v1,learning:store,core:FixtureSharedLessonCore()))
+    }
+}
+
 #if canImport(AyaIlmuSharedLearning)
 import AyaIlmuSharedLearning
 #if canImport(AyaIlmu)
@@ -358,8 +436,58 @@ import AyaIlmuSharedLearning
 import SwiftUI
 import UIKit
 #endif
+/// One correct response per item of the reviewed maths unit, keyed by the item number.
+private var reviewedMathResponses:[String:[String:Any]] { ["001":["kind":"number","value":14700],"002":["kind":"number","value":84900],"003":["kind":"choice","option_id":"b"],"004":["kind":"choice","option_id":"t"],"005":["kind":"number","value":572],"006":["kind":"pairs","pairs":[["left":"m1","right":"r120"],["left":"m2","right":"r400"],["left":"m3","right":"r385"],["left":"m4","right":"r396"]]],"007":["kind":"choice","option_id":"seen"],"008":["kind":"number","value":46500],"009":["kind":"choice","option_id":"c"],"010":["kind":"number","value":75000],"011":["kind":"sequence","sequence":["t1","t2","t3"]],"012":["kind":"sequence","sequence":["f4"]],"013":["kind":"number","value":14750],"014":["kind":"choice","option_id":"c"]] }
 extension LearningTests {
     #if canImport(AyaIlmu)
+    /// A device profile that practised the whole unit under pack 0.3 keeps every answer and the same projected progress
+    /// under the bundled 0.4 pack, which lists 0.3 as superseded, and the lesson opens and grades again.
+    func testActualNativeProgressUnderPack03CarriesOverToBundled04() async throws {
+        let source = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey:"AyaIlmuRegistrySourceCommit") as? String)
+        let ios = URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let pack03 = try Data(contentsOf:ios.appendingPathComponent("tests/fixtures/superseded-packs/mat-a-local-pemula-0.3.json"))
+        let rules = try Data(contentsOf:try XCTUnwrap(Bundle.main.url(forResource:"ReviewedMathRules",withExtension:"json")))
+        let proof03 = ApprovedLessonLibrary.proof(pack:pack03,rules:rules,source:source)
+        XCTAssertEqual(proof03.contentVersion,"mat-a-local-pemula-0.3"); XCTAssertEqual(proof03.packSHA256,"7ed58f9684e68f6fef43fcd9ea3e65ff50e530663cec495f207bce20b1bcab0c")
+        let catalog03 = try JSONSerialization.data(withJSONObject:["source_commit":source,"packs":[["track":proof03.track,"content_version":proof03.contentVersion,"rules_version":proof03.rulesVersion,"sha256":proof03.packSHA256,"rules_sha256":proof03.rulesSHA256]]])
+        let lesson03 = try XCTUnwrap(ApprovedLessonLibrary.load(pack:pack03,rules:rules,catalog:catalog03,source:source,language:"id").lessons.first)
+        let lesson04 = try XCTUnwrap(ApprovedLessonLibrary.bundled.lessons.first{$0.language == "id"})
+        XCTAssertEqual(lesson04.proof.contentVersion,"mat-a-local-pemula-0.4"); XCTAssertEqual(lesson04.supersedes,[SupersededPack(content_version:proof03.contentVersion,sha256:proof03.packSHA256)])
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("learning.sqlite")
+        let store = LearningStore(session:try OwnerSession(deviceRegistrySourceCommit:source),journal:try SQLiteJournal(url:url))
+        try await store.createAdult(language:"id")
+        let core = AppSharedCore.make()
+        let session = try LessonSession(lesson:lesson03,learning:store,core:core)
+        var answered = 0
+        for _ in 0..<64 {
+            if session.canAdvance { try session.advance(); continue }
+            guard let item = session.current else { break }
+            try session.submit(responseJSON:String(data:try JSONSerialization.data(withJSONObject:try XCTUnwrap(reviewedMathResponses[String(item.id.suffix(3))]),options:.sortedKeys),encoding:.utf8)!); answered += 1
+        }
+        XCTAssertGreaterThan(answered,0)
+        let under03 = try store.projection(lesson:lesson03,core:core)
+        XCTAssertGreaterThan(under03.learned+under03.practicing,0)
+        let history03 = try store.historyJSON()
+        // Restart, as after an app update, then open progress and the lesson under 0.4.
+        let updated = LearningStore(session:try OwnerSession(deviceRegistrySourceCommit:source),journal:try SQLiteJournal(url:url))
+        try updated.restoreOfflineProfiles()
+        let under04 = try updated.projection(lesson:lesson04,core:core)
+        XCTAssertEqual([under04.learned,under04.practicing,under04.blocked,under04.waitingForFreshContent],[under03.learned,under03.practicing,under03.blocked,under03.waitingForFreshContent])
+        XCTAssertEqual(try updated.historyJSON(),history03)
+        XCTAssertEqual(try updated.summary().localAnswers,answered)
+        XCTAssertEqual(try SQLiteJournal(url:url).read(try XCTUnwrap(updated.scope)).proofs[lesson04.proof.track],lesson04.proof)
+        XCTAssertThrowsError(try updated.projection(lesson:lesson03,core:core)) // no way back to the older pack
+        // The lesson opens under 0.4. Today's session was finished under 0.3, so it may open as done; when it offers a
+        // question, the answer is graded and saved under 0.4.
+        let next = try LessonSession(lesson:lesson04,learning:updated,core:core)
+        while next.canAdvance { try next.advance() }
+        if let item = next.current {
+            try next.submit(responseJSON:String(data:try JSONSerialization.data(withJSONObject:try XCTUnwrap(reviewedMathResponses[String(item.id.suffix(3))]),options:.sortedKeys),encoding:.utf8)!)
+            XCTAssertEqual(try updated.summary().localAnswers,answered+1)
+        } else {
+            XCTAssertNil(next.current); XCTAssertFalse(next.canAdvance)
+        }
+    }
     /// Exercises the shipped reviewed resources and real planner/grader in both languages.
     /// Accounts, network, journals and live progress are deliberately absent from this test.
     func testActualNativeReviewedSessionsGradeCorrectAnswersInBothLanguages() throws {
@@ -418,7 +546,7 @@ extension LearningTests {
     /// The account-free path the app now opens on: device profile, real reviewed lesson, real Kotlin core,
     /// answers committed through LessonSession exactly as the lesson screen does, and kept across a restart.
     func testActualNativeLessonRunsOnDeviceProfileWithoutAccount() async throws {
-        let responses:[String:[String:Any]] = ["001":["kind":"number","value":14700],"002":["kind":"number","value":84900],"003":["kind":"choice","option_id":"b"],"004":["kind":"choice","option_id":"t"],"005":["kind":"number","value":572],"006":["kind":"pairs","pairs":[["left":"m1","right":"r120"],["left":"m2","right":"r400"],["left":"m3","right":"r385"],["left":"m4","right":"r396"]]],"007":["kind":"choice","option_id":"seen"],"008":["kind":"number","value":46500],"009":["kind":"choice","option_id":"c"],"010":["kind":"number","value":75000],"011":["kind":"sequence","sequence":["t1","t2","t3"]],"012":["kind":"sequence","sequence":["f4"]],"013":["kind":"number","value":14750],"014":["kind":"choice","option_id":"c"]]
+        let responses = reviewedMathResponses
         let source = try XCTUnwrap(Bundle.main.object(forInfoDictionaryKey:"AyaIlmuRegistrySourceCommit") as? String)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString).appendingPathComponent("learning.sqlite")
         let store = LearningStore(session:try OwnerSession(deviceRegistrySourceCommit:source),journal:try SQLiteJournal(url:url))

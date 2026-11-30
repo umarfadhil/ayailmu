@@ -81,12 +81,32 @@ Owner decision. Legal pages (privacy, delete-account) are unchanged.
 - Tests: Android gate (engine, content, sync, data, billing, app demoDebug/prodDebug/prodRelease, lint, prod
   release builds) passes; iOS app-hosted 51/0, Swift package 99/0, `ios/tests` 28/0. The iOS store UI test passes
   on a clean install.
-- **Known problem, upgrade path (iOS)**: a profile with progress recorded under pack 0.3 cannot open the 0.4
-  lesson («Pelajaran ini belum bisa dibuka»; home says «Kemajuan belajar belum bisa dipastikan»). iOS stores the
-  pack proof per track and refuses a different one (`LearningStore.projection`, `LearningStore.swift:98`;
-  `LessonSession.init`, `SharedLearning.swift:144`). A clean install works. Nothing has shipped, so only devices
-  that ran an earlier build are affected, but an upgrade path is needed before any content update ships. Android's
-  proof checks are in `core/sync` only (account builds); its local path was not checked on the emulator this time.
+- **Upgrade path, fixed the same day (owner-approved)**: at first, an iOS profile with progress recorded under pack
+  0.3 could not open the 0.4 lesson («Pelajaran ini belum bisa dibuka»; home said «Kemajuan belajar belum bisa
+  dipastikan»), because iOS stores the pack proof per track and refused any other one. Now:
+  - The bundled catalog entry for 0.4 lists the pack it replaces (`"supersedes"`: 0.3 and its SHA-256) in
+    `ios/AyaIlmu/Resources/ReviewedMath/ReviewedCatalog.json`. `LearningStore.adoptSupersedingPack` re-pins a
+    profile from a listed pack of the same track and rules to the new one, keeps every recorded answer (and so the
+    progress and review schedule the core derives from them), merges screens already seen, and drops only a
+    lesson left mid-way under the old version, which the core cannot resume (Android does the same). It is saved
+    once and is a no-op afterwards. It runs before progress is read and before a lesson opens.
+  - Anything not listed (another hash, another version, other rules) is still refused exactly as before.
+  - `ios/tests/test_superseded_packs.py` keeps an archived copy of each superseded pack
+    (`ios/tests/fixtures/superseded-packs/`) and fails unless the new pack differs only in wording (prompts,
+    feedback, screens, help lines, model answers, titles) and `content_version`: same items, IDs, answer keys,
+    option IDs and labels, pools, units, skills, ordering and feedback IDs. It also checks that it catches such
+    changes. The list therefore cannot carry a content change.
+  - Tests: Swift `testListedEarlierPackMigratesOnceAndKeepsAnswers`, `testUnlistedTamperedOrDifferentRulesPackIsStillRefused`,
+    and with the real Kotlin core `testActualNativeProgressUnderPack03CarriesOverToBundled04` (a full 0.3 lesson,
+    then identical projected progress and history under 0.4). The Release UI test passes after an in-place
+    upgrade from the 0.3 build with progress, as well as on a clean install.
+  - Android: no lockout in the account-free build. History is read per profile and track without a version filter,
+    progress and reviews ignore the version an answer was recorded under (new engine test «answers recorded under
+    an earlier content version count exactly as before»), and a session saved under another version is not resumed
+    but restarted. Only the account sync code compares versions. No Android app change, so the signed APK and AAB
+    are unchanged.
+  - Still open for account-enabled builds only: the iOS sync path re-checks downloaded answers against the current
+    proof, and the server registry still pins 0.3. Both need handling with the backend re-pin above.
 - Screenshots: App Store set re-taken (`docs/store/appstore/screenshots/`; 02-slider is the one whose text
   changed). **Play 03-slider still needs retaking**: it still shows «Geser ke perkiraan Anda.» (the emulator was
   unresponsive under host load). Play 02-feedback is a correct answer and is unchanged.

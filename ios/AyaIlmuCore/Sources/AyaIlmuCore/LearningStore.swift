@@ -92,7 +92,30 @@ import Foundation
         guard let order = state.eventOrder,Set(order).count == order.count,Set(order) == Set(answers.keys) else { if answers.isEmpty { return [] }; throw LearningError.storage }
         return order.compactMap{answers[$0]}
     }
+    /// Moves this profile from an earlier pack of the lesson's track to the lesson's pack, when the lesson's catalog entry
+    /// lists that earlier pack (same track and rules; only wording changed). Recorded answers, and the scheduling the
+    /// core derives from them, stay as they are. A lesson in progress under the earlier pack is dropped, as Android does,
+    /// because the core only resumes a session of the same content version. Any pack that is not listed is left alone and
+    /// still refused afterwards. Saved once; calling it again changes nothing.
+    public func adoptSupersedingPack(_ lesson:ApprovedLesson) throws {
+        let(scope,state) = try active(); let new = lesson.proof
+        guard !lesson.supersedes.isEmpty, new.sourceCommit == source else { return }
+        func listed(_ old:PackProof?) -> Bool { old.map{ new.supersedes($0,list:lesson.supersedes) } ?? false }
+        guard listed(state.proofs[new.track]) || listed(state.savedSession?.proof) else { return }
+        try journal.update(scope) { current in
+            if let old = current.proofs[new.track], listed(old) {
+                current.proofs[new.track] = new
+                let oldKey = old.track+"|"+old.contentVersion, newKey = new.track+"|"+new.contentVersion
+                if var seen = current.seenScreens, let earlier = seen.removeValue(forKey:oldKey) {
+                    var merged = seen[newKey] ?? []; for id in earlier where !merged.contains(id) { merged.append(id) }
+                    seen[newKey] = merged; current.seenScreens = seen
+                }
+            }
+            if let saved = current.savedSession, listed(saved.proof) { current.savedSession = nil }
+        }
+    }
     public func projection(lesson:ApprovedLesson,core:SharedLessonCore) throws -> SharedProjectionSummary {
+        try adoptSupersedingPack(lesson)
         let(_,state) = try active()
         guard core.isAvailable,lesson.proof.sourceCommit == source,lesson.language == state.learner.lang else { throw LearningError.noContent }
         if let known = state.proofs[lesson.proof.track],known != lesson.proof { throw LearningError.noContent }

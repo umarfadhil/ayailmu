@@ -37,6 +37,8 @@ public struct LessonItem: Identifiable, Sendable {
 }
 public struct ApprovedLesson: Identifiable, Sendable {
     public let id:String; public let title:String; public let proof:PackProof; public let language:String
+    /// Earlier packs this lesson's pack replaces (from the bundled catalog); see `LearningStore.adoptSupersedingPack`.
+    public let supersedes:[SupersededPack]
     public let introduction:[String]; public let screens:[LessonScreen]; public let items:[LessonItem]
     let packJSON:String; let rulesJSON:String; let feedback:[String:String]
 }
@@ -84,7 +86,8 @@ public struct ApprovedLessonLibrary: Sendable {
     public static func load(pack:Data,rules:Data,catalog:Data,source:String,language:String) throws -> ApprovedLessonLibrary {
         guard pack.count <= 4_194_304,rules.count <= 1_048_576,catalog.count <= 1_048_576,["id","en"].contains(language), let raw = String(data:pack,encoding:.utf8), let rulesRaw = String(data:rules,encoding:.utf8), let p = try JSONSerialization.jsonObject(with:pack) as? [String:Any], let meta = p["meta"] as? [String:Any], meta["schema_version"] as? Int == 1, (p["synthetic"] as? Bool ?? false) == false, (meta["audiences"] as? [String])?.contains("adults") == true, (meta["instruction_langs"] as? [String])?.contains(language) == true, let items = p["items"] as? [[String:Any]], !items.isEmpty, items.count <= 10000, let screens = p["screens"] as? [[String:Any]], let prompts = p["prompts"] as? [String:[String:String]], let rulesObject = try JSONSerialization.jsonObject(with:rules) as? [String:Any], rulesObject["track"] as? String == meta["track"] as? String else { throw LearningError.noContent }
         let proof = proof(pack:pack,rules:rules,source:source); try proof.validate()
-        try JSONDecoder().decode(Catalog.self,from:catalog).verify([proof],source:source)
+        let verified = try JSONDecoder().decode(Catalog.self,from:catalog); try verified.verify([proof],source:source)
+        let supersedes = try verified.superseded(by:proof)
         guard Set(items.compactMap{$0["item_id"] as? String}).count == items.count else { throw LearningError.noContent }
         let approvedScreens = screens.filter { $0["review_status"] as? String == "approved" && ($0["audience"] == nil || $0["audience"] as? String == "adults") }
         var grouped:[String:[LessonItem]] = [:]
@@ -115,7 +118,7 @@ public struct ApprovedLessonLibrary: Sendable {
         let lessons = grouped.keys.sorted().filter { unit in !unsupportedUnits.contains(unit) && !screens.contains(where:{ $0["unit"] as? String == unit && $0["review_status"] as? String != "approved" }) }.map { unit in
             let selectedScreens = approvedScreens.filter{$0["unit"] as? String == unit}
             let introduction = selectedScreens.filter{$0["unit"] as? String == unit}.flatMap { screen in (screen["body"] as? [[String:String]] ?? []).compactMap{$0[language]} }
-            return ApprovedLesson(id:proof.track+":"+unit,title:unitTitles[unit] ?? title+" · "+unit,proof:proof,language:language,introduction:introduction,screens:selectedScreens.compactMap { screen in guard let id = screen["screen_id"] as? String,validID(id),let title = (screen["title"] as? [String:String])?[language] else { return nil }; return LessonScreen(id:id,title:title,body:(screen["body"] as? [[String:String]] ?? []).compactMap{$0[language]}) },items:grouped[unit]!,packJSON:raw,rulesJSON:rulesRaw,feedback:(p["feedback"] as? [String:[String:String]] ?? [:]).compactMapValues{$0[language]})
+            return ApprovedLesson(id:proof.track+":"+unit,title:unitTitles[unit] ?? title+" · "+unit,proof:proof,language:language,supersedes:supersedes,introduction:introduction,screens:selectedScreens.compactMap { screen in guard let id = screen["screen_id"] as? String,validID(id),let title = (screen["title"] as? [String:String])?[language] else { return nil }; return LessonScreen(id:id,title:title,body:(screen["body"] as? [[String:String]] ?? []).compactMap{$0[language]}) },items:grouped[unit]!,packJSON:raw,rulesJSON:rulesRaw,feedback:(p["feedback"] as? [String:[String:String]] ?? [:]).compactMapValues{$0[language]})
         }
         return ApprovedLessonLibrary(lessons:lessons)
     }
@@ -139,6 +142,7 @@ public struct ApprovedLessonLibrary: Sendable {
     public init(lesson:ApprovedLesson,learning:LearningStore,core:SharedLessonCore) throws {
         guard core.isAvailable,let scope = learning.scope else { throw LearningError.gradingUnavailable }
         try learning.requireScope(scope)
+        try learning.adoptSupersedingPack(lesson)
         self.lesson = lesson; self.learning = learning; self.core = core; self.scope = scope
         if let old = try learning.savedLesson(),old.lessonID == lesson.id {
             guard old.proof == lesson.proof,old.language == lesson.language,old.coreVersion == core.versionID else { throw LearningError.noContent }
