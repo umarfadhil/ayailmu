@@ -10,6 +10,7 @@ import id.petalytix.ayailmu.core.data.settings.DevOptionsStore
 import id.petalytix.ayailmu.core.data.settings.TrialStore
 import id.petalytix.ayailmu.core.engine.Clock
 import id.petalytix.ayailmu.core.engine.Dates
+import id.petalytix.ayailmu.core.model.Pool
 import id.petalytix.ayailmu.core.model.Subject
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -50,17 +51,24 @@ object AccessPolicy {
         subject: Subject,
         freeUnits: List<String>,
         ctx: AccessContext,
+        allUnits: Collection<String> = emptyList(),
     ): TrackAccess {
         val product = Product.forSubject(subject)
         // product == null is a free module (Nilai, follow-up 12): every unit open, whatever the catalog's free_units say.
-        val open = ctx.unlockAll || freeUnits.isEmpty() || product == null || ctx.entitlements.unlocks(product)
+        // A track whose every unit is free has nothing for a pack to add, so it must not offer one.
+        val allFree = allUnits.isNotEmpty() && freeUnits.containsAll(allUnits)
+        val open = ctx.unlockAll || freeUnits.isEmpty() || allFree || product == null || ctx.entitlements.unlocks(product)
         return TrackAccess(product, freeUnits.toSet(), open)
     }
 
     fun forTrack(
         track: LoadedTrack,
         ctx: AccessContext,
-    ): TrackAccess = forTrack(track.pack.meta.subject, track.freeUnits, ctx)
+    ): TrackAccess = forTrack(track.pack.meta.subject, track.freeUnits, ctx, units(track))
+
+    /** The track's units: its unit list, or the units its practice questions use when the pack has none. */
+    private fun units(track: LoadedTrack): Set<String> =
+        track.pack.units.map { it.unit }.ifEmpty { track.content.items.filter { it.pool == Pool.PRACT }.map { it.unit } }.toSet()
 }
 
 /** The live access context; an interface so Home, the session and progress are tested without Play. */
@@ -109,7 +117,7 @@ object Access {
         tester: Boolean,
         developerDemo: Boolean,
         simulateFreeTier: Boolean,
-    ): Boolean = tester || (developerDemo && !simulateFreeTier)
+    ): Boolean = tester && developerDemo || (developerDemo && !simulateFreeTier)
 }
 
 /** Subject cover in the art catalog (docs/ART_CATALOG.md; Nilai and Sejarah: MODULES_LEVELS_STORIES.md section 6.1). */

@@ -40,6 +40,12 @@ jobs:
       - name: Data layer (Room on Robolectric), app unit tests, lint, debug build (demo flavor)
         run: ./gradlew :core:data:testDebugUnitTest :app:testDemoDebugUnitTest :app:lintDemoDebug :app:assembleDemoDebug --stacktrace
 
+      - name: Sync contracts
+        run: ./gradlew :core:sync:test --stacktrace
+
+      - name: Unsigned production build and release lint
+        run: ./gradlew :app:lintProdRelease :app:assembleProdRelease --stacktrace
+
       - name: ktlint
         run: ./gradlew ktlintCheck
 

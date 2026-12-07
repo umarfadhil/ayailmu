@@ -73,6 +73,32 @@ class ProjectionTest {
     }
 
     @Test
+    fun `answers recorded under an earlier content version count exactly as before`() {
+        // A reworded pack gets a new content_version. Progress, reviews and the next session's plan come from the
+        // recorded answers whatever version they were recorded under, so an update keeps a learner's progress
+        // (the iOS app re-pins its profile explicitly; Android has nothing to re-pin).
+        val current =
+            listOf(
+                fresh("P01", "2026-10-15"),
+                fresh("P02", "2026-10-15"),
+                fresh("P03", "2026-10-15", Outcome.WRONG),
+                fresh("R01", "2026-10-15"),
+                fresh("Y01", "2026-10-16", pool = Pool.READY),
+            )
+        val earlier = current.map { it.copy(contentVersion = "demo-synthetic-0.0") }
+        val mixed = earlier.take(3) + current.drop(3)
+        for (history in listOf(earlier, mixed)) {
+            assertEquals(SkillProjector.project(current, arabicRules), SkillProjector.project(history, arabicRules))
+            assertEquals(SkillProjector.project(current, arabicRules, arabic), SkillProjector.project(history, arabicRules, arabic))
+            assertEquals(
+                ReviewScheduler.due(arabic.items, current, "2026-10-20", arabicRules),
+                ReviewScheduler.due(arabic.items, history, "2026-10-20", arabicRules),
+            )
+        }
+        assertEquals(SkillProjector.Status.LEARNED, SkillProjector.project(earlier, arabicRules).skills.getValue("NOM-01").status)
+    }
+
+    @Test
     fun `an unresolved serious mistake blocks learned`() {
         val h =
             listOf(

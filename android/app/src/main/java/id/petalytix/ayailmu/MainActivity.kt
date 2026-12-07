@@ -1,9 +1,9 @@
 package id.petalytix.ayailmu
 
+import android.content.res.Configuration
 import android.media.AudioManager
 import android.os.Bundle
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -69,7 +69,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enablePaperEdgeToEdge()
 
         // Effects and clips use the media stream; the volume keys inside the app turn that one, even between sounds.
         volumeControlStream = AudioManager.STREAM_MUSIC
@@ -93,7 +93,8 @@ class MainActivity : AppCompatActivity() {
         // minimarket, a purchase on another device). Offline keeps the cached entitlements (CR-BIL-3).
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.RESUMED) {
-                runCatching { entitlements.refresh() }
+                // A build without billing sells nothing, so it never asks Google Play about purchases.
+                if (BuildConfig.BILLING_ENABLED) runCatching { entitlements.refresh() }
             }
         }
 
@@ -127,6 +128,12 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // uiMode is in configChanges (no recreate), so a dark/light switch must restyle the bar icons here.
+        enablePaperEdgeToEdge()
     }
 
     override fun onStop() {
