@@ -3,6 +3,7 @@ package id.petalytix.ayailmu.feature.account
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.room.Room
+import androidx.room.withTransaction
 import androidx.test.core.app.ApplicationProvider
 import id.petalytix.ayailmu.core.data.db.AyaDatabase
 import id.petalytix.ayailmu.core.data.db.ProfileEntity
@@ -52,9 +53,7 @@ class NormalProfileVisibilityTest {
         db.profiles().upsert(ProfileEntity("offline", "Local", "ADULT", null, null, "ADULTS", "id", 2, null, 1f, "[]", null, null))
         try {
             writeBinding(dir, originA)
-            val a = visibility(dir, originA)
-            assertFalse("Binding index must fail closed while loading", a.allows("cloud-a"))
-            a.refresh()
+            val a = visibility(dir, originA); a.refresh()
             assertEquals(setOf("cloud-a", "offline"), profiles(db, a).all().map { it.id }.toSet())
             val disabled = visibility(dir, originA.copy(enabled = false), db); disabled.refresh()
             assertEquals(setOf("offline"), profiles(db, disabled).all().map { it.id }.toSet())
@@ -64,6 +63,26 @@ class NormalProfileVisibilityTest {
             assertNotNull(db.profiles().get("cloud-a"))
             a.refresh()
             assertEquals(setOf("cloud-a", "offline"), profiles(db, a).all().map { it.id }.toSet())
+        } finally { closeVisibilities(); db.close(); dir.deleteRecursively() }
+    }
+
+    @Test fun profilesStayHiddenUntilTheBindingIndexHasLoaded() = runTest {
+        val dir = File.createTempFile("visibility-loading", "").apply { delete() }
+        val db = Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AyaDatabase::class.java).allowMainThreadQueries().build()
+        db.profiles().upsert(ProfileEntity("cloud-a", "A", "ADULT", null, null, "ADULTS", "id", 1, null, 1f, "[]", null, null))
+        db.profiles().upsert(ProfileEntity("offline", "Local", "ADULT", null, null, "ADULTS", "id", 2, null, 1f, "[]", null, null))
+        try {
+            writeBinding(dir, originA)
+            // The background load reads Room in a transaction, so it cannot finish while this one is open.
+            val a = db.withTransaction {
+                visibility(dir, originA, db).also {
+                    assertFalse("Binding index must fail closed while loading", it.allows("cloud-a"))
+                    assertFalse("Binding index must fail closed while loading", it.allows("offline"))
+                }
+            }
+            a.refresh()
+            assertTrue(a.allows("cloud-a"))
+            assertTrue(a.allows("offline"))
         } finally { closeVisibilities(); db.close(); dir.deleteRecursively() }
     }
 
@@ -117,8 +136,11 @@ class NormalProfileVisibilityTest {
             db.ownerBindings().upsert(OwnerBindingEntity("cloud-a", "owner-A", originA.environmentHash))
             val visible = visibility(dir, originA, db); visible.refresh()
             val repository = profiles(db, visible)
-            val child = repository.create("Child", id.petalytix.ayailmu.core.data.ProfileKind.ANAK, id.petalytix.ayailmu.core.model.Lang.ID, createdBy = "cloud-a")
-            assertFalse("New child fails closed until indexed", visible.allows(child.id))
+            // Room only tells the background index about the new row after this transaction commits.
+            val child = db.withTransaction {
+                repository.create("Child", id.petalytix.ayailmu.core.data.ProfileKind.ANAK, id.petalytix.ayailmu.core.model.Lang.ID, createdBy = "cloud-a")
+                    .also { assertFalse("New child fails closed until indexed", visible.allows(it.id)) }
+            }
             visible.refresh()
             assertTrue(visible.allows(child.id))
             repository.delete("cloud-a")
