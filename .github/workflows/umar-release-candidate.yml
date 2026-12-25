@@ -53,6 +53,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
+
+      # Robolectric downloads its Android jars (about 550 MB) to ~/.m2 itself, outside Gradle's cache, and Maven Central
+      # sometimes refuses CI runners with HTTP 429. Saved only after a successful job, so the set is complete.
+      - name: Cache Robolectric Android jars
+        uses: actions/cache@v4
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ hashFiles('android/gradle/libs.versions.toml') }}
       - name: Backend race suite with disposable Postgres and test OIDC issuer (native Kotlin/Robolectric real-GoTrue sync cases skip without fixtures)
         working-directory: backend-umar
         env:
